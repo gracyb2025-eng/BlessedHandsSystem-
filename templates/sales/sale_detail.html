@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Sale Details - Blessed Hands{% endblock %}
+
+{% block page_title %}Sale Details{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-title">
+        <i class="fas fa-receipt"></i> Sale Receipt
+        <span style="font-size: 12px; font-weight: normal; color: #6b7280; float: right;">
+            #{{ sale.id }}
+        </span>
+    </div>
+    
+    <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Date</span>
+            <span>{{ sale.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Product</span>
+            <span style="font-weight: 500;">{{ sale.product.name }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Category</span>
+            <span>{{ sale.product.category.name }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Quantity</span>
+            <span>{{ sale.quantity }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Unit Price</span>
+            <span>UGX {{ sale.unit_price }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 2px solid #0891b2;">
+            <span style="font-weight: 600; font-size: 18px;">Total Amount</span>
+            <span style="font-weight: 700; font-size: 20px; color: #0891b2;">UGX {{ sale.total_amount }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Payment Method</span>
+            <span>
+                {% if sale.payment_method == 'cash' %}💵 Cash
+                {% elif sale.payment_method == 'mobile_money' %}📱 Mobile Money
+                {% else %}🏦 Bank Transfer{% endif %}
+            </span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+            <span style="color: #6b7280;">Attendant</span>
+            <span>{{ sale.user.username }}</span>
+        </div>
+        {% if sale.note %}
+        <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+            <span style="color: #6b7280;">Note</span>
+            <span style="font-style: italic;">{{ sale.note }}</span>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div style="display: flex; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+        <a href="{% url 'sales_history' %}" style="background: #0891b2; color: white; text-decoration: none; padding: 10px 20px; border-radius: 6px;">
+            <i class="fas fa-arrow-left"></i> Back to Sales
+        </a>
+        <button onclick="window.print()" style="background: #8b5cf6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            <i class="fas fa-print"></i> Print Receipt
+        </button>
+    </div>
+</div>
+{% endblock %}

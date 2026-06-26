@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block page_title %}View Services{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+        <div class="card-title" style="margin-bottom: 0;">
+            <i class="fas fa-list"></i> All Services
+            <span style="font-size: 14px; font-weight: normal; color: #6b7280;">({{ services.count }})</span>
+        </div>
+        <a href="{% url 'record_service' %}" style="background: #8b5cf6; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px;">
+            <i class="fas fa-plus"></i> Record Service
+        </a>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+        <div style="background: #f5f3ff; padding: 15px; border-radius: 8px; border-left: 4px solid #8b5cf6;">
+            <div style="font-size: 12px; color: #6b7280;">Total Revenue</div>
+            <div style="font-size: 24px; font-weight: 700; color: #5b21b6;">UGX {{ total_revenue|floatformat:0 }}</div>
+        </div>
+        <div style="background: #fef2f2; padding: 15px; border-radius: 8px; border-left: 4px solid #ef4444;">
+            <div style="font-size: 12px; color: #6b7280;">This Month</div>
+            <div style="font-size: 24px; font-weight: 700; color: #991b1b;">UGX {{ monthly_revenue|floatformat:0 }}</div>
+        </div>
+    </div>
+    
+    <form method="get" style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+        <input type="text" name="search" value="{{ search }}" 
+               placeholder="Search customer or description..." 
+               style="flex: 1; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px; min-width: 150px;">
+        <select name="type" style="padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+            <option value="">All Services</option>
+            {% for key, value in service_types %}
+            <option value="{{ key }}" {% if selected_type == key %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ date_from }}" 
+               style="padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+        <input type="date" name="date_to" value="{{ date_to }}" 
+               style="padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+        <button type="submit" style="background: #0891b2; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            <i class="fas fa-search"></i> Filter
+        </button>
+        <a href="{% url 'view_services' %}" style="background: #6b7280; color: white; text-decoration: none; padding: 10px 20px; border-radius: 6px;">
+            <i class="fas fa-undo"></i> Clear
+        </a>
+    </form>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f9fafb; text-align: left;">
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Date</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Service</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Customer</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Qty</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Total</th>
+                    <th style="padding: 12px; border-bottom: 2px solid #e5e7eb;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr style="border-bottom: 1px solid #e5e7eb;">
+                    <td style="padding: 12px; font-size: 13px;">{{ service.date|date:"Y-m-d" }}</td>
+                    <td style="padding: 12px;">
+                        <span style="background: #ede9fe; padding: 2px 10px; border-radius: 4px; font-size: 12px;">
+                            {{ service.get_service_type_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">{{ service.customer_name|default:"-" }}</td>
+                    <td style="padding: 12px;">{{ service.quantity }}</td>
+                    <td style="padding: 12px; font-weight: 600; color: #8b5cf6;">UGX {{ service.total_amount }}</td>
+                    <td style="padding: 12px;">
+                        <a href="{% url 'delete_service' service.id %}" 
+                           onclick="return confirm('Delete this service record?')"
+                           style="color: #ef4444;">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 40px; text-align: center; color: #6b7280;">
+                        <i class="fas fa-inbox" style="font-size: 48px; display: block; margin-bottom: 15px;"></i>
+                        <p>No services recorded yet</p>
+                        <a href="{% url 'record_service' %}" style="color: #8b5cf6; text-decoration: none;">
+                            <i class="fas fa-plus"></i> Record your first service
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

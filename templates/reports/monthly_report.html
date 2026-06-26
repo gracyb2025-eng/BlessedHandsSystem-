@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Monthly Report - {{ month_name }} {{ year }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        <i class="fas fa-calendar-month"></i> Monthly Report
+        <span style="font-size: 14px; font-weight: normal; color: #6b7280;">{{ month_name }} {{ year }}</span>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div style="background: #ecfdf5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981;">
+            <div style="font-size: 12px; color: #6b7280;">Total Sales</div>
+            <div style="font-size: 20px; font-weight: 700; color: #065f46;">UGX {{ total_sales|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ sales_count }} transactions</div>
+        </div>
+        <div style="background: #fef2f2; padding: 15px; border-radius: 8px; border-left: 4px solid #ef4444;">
+            <div style="font-size: 12px; color: #6b7280;">Total Expenses</div>
+            <div style="font-size: 20px; font-weight: 700; color: #991b1b;">UGX {{ total_expenses|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ expense_count }} expenses</div>
+        </div>
+        <div style="background: #f5f3ff; padding: 15px; border-radius: 8px; border-left: 4px solid #8b5cf6;">
+            <div style="font-size: 12px; color: #6b7280;">Services Revenue</div>
+            <div style="font-size: 20px; font-weight: 700; color: #5b21b6;">UGX {{ total_services|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ service_count }} services</div>
+        </div>
+        <div style="background: #fef3c7; padding: 15px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+            <div style="font-size: 12px; color: #6b7280;">Net Profit</div>
+            <div style="font-size: 20px; font-weight: 700; color: #92400e;">UGX {{ profit|floatformat:0 }}</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="background: #f9fafb; padding: 15px; border-radius: 8px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">📊 Expenses by Category</div>
+            {% for expense in expenses_by_category %}
+            <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e5e7eb;">
+                <span>{{ expense.expense_type|title }}</span>
+                <span style="font-weight: 600;">UGX {{ expense.total|floatformat:0 }}</span>
+            </div>
+            {% empty %}
+            <div style="color: #6b7280;">No expenses this month</div>
+            {% endfor %}
+        </div>
+        
+        <div style="background: #f9fafb; padding: 15px; border-radius: 8px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">📈 Daily Sales Trend (Last 30 Days)</div>
+            <div style="max-height: 200px; overflow-y: auto;">
+                {% for day in daily_trend %}
+                <div style="display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #e5e7eb; font-size: 13px;">
+                    <span>{{ day.created_at__date|date:"Y-m-d" }}</span>
+                    <span style="font-weight: 600; color: #0891b2;">UGX {{ day.daily_total|floatformat:0 }}</span>
+                </div>
+                {% empty %}
+                <div style="color: #6b7280;">No sales in last 30 days</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

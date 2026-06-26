@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Record Sale - Blessed Hands{% endblock %}
+
+{% block page_title %}Record Sale{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-title">
+        <i class="fas fa-shopping-cart"></i> New Sale
+    </div>
+    
+    <form method="post" id="saleForm">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Select Product *</label>
+            <select name="product" id="productSelect" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+                <option value="">-- Select Product --</option>
+                {% for product in products %}
+                <option value="{{ product.id }}" data-price="{{ product.selling_price }}" data-stock="{{ product.quantity }}">
+                    {{ product.name }} - Stock: {{ product.quantity }} - UGX {{ product.selling_price }}
+                </option>
+                {% endfor %}
+            </select>
+            {% if not products %}
+            <p style="color: #f59e0b; font-size: 12px; margin-top: 5px;">
+                <i class="fas fa-exclamation-triangle"></i> No products available. 
+                <a href="{% url 'add_product' %}" style="color: #0891b2;">Add a product first</a>
+            </p>
+            {% endif %}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Quantity *</label>
+                <input type="number" name="quantity" id="quantity" min="1" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+                <span id="stockInfo" style="font-size: 11px; color: #6b7280;"></span>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Unit Price (UGX) *</label>
+                <input type="number" name="unit_price" id="unitPrice" step="0.01" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Total (UGX)</label>
+                <input type="text" id="totalAmount" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px; background: #f9fafb; font-weight: 600;" readonly>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Payment Method</label>
+            <select name="payment_method" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+                <option value="cash">Cash</option>
+                <option value="mobile_money">Mobile Money</option>
+                <option value="bank">Bank Transfer</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Note (Optional)</label>
+            <textarea name="note" rows="2" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" placeholder="e.g., Bulk discount, School order"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" style="background: #10b981; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-size: 16px;">
+                <i class="fas fa-save"></i> Record Sale
+            </button>
+            <a href="{% url 'dashboard' %}" style="background: #6b7280; color: white; text-decoration: none; padding: 12px 30px; border-radius: 6px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Auto-calculate total
+    const productSelect = document.getElementById('productSelect');
+    const quantityInput = document.getElementById('quantity');
+    const unitPriceInput = document.getElementById('unitPrice');
+    const totalAmountInput = document.getElementById('totalAmount');
+    const stockInfo = document.getElementById('stockInfo');
+    
+    function updateTotal() {
+        const quantity = parseFloat(quantityInput.value) || 0;
+        const unitPrice = parseFloat(unitPriceInput.value) || 0;
+        totalAmountInput.value = (quantity * unitPrice).toFixed(2);
+    }
+    
+    function updateProductInfo() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        if (selectedOption && selectedOption.value) {
+            const price = selectedOption.dataset.price;
+            const stock = selectedOption.dataset.stock;
+            unitPriceInput.value = price;
+            stockInfo.textContent = `Available stock: ${stock}`;
+            updateTotal();
+        }
+    }
+    
+    productSelect.addEventListener('change', updateProductInfo);
+    quantityInput.addEventListener('input', updateTotal);
+    unitPriceInput.addEventListener('input', updateTotal);
+    
+    // Initialize
+    updateProductInfo();
+</script>
+{% endblock %}

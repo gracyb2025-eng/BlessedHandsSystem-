@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Service Performance{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        <i class="fas fa-chart-bar"></i> Service Performance
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="background: #f9fafb; padding: 15px; border-radius: 8px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">📊 Revenue by Service Type</div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for service in service_revenue %}
+                <div style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">
+                    <div style="font-weight: 500;">{{ service.service_type|title }}</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6b7280;">
+                        <span>{{ service.total_count }} services</span>
+                        <span>Avg: UGX {{ service.avg_price|floatformat:0 }}</span>
+                        <span style="font-weight: 600; color: #8b5cf6;">UGX {{ service.total_revenue|floatformat:0 }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="color: #6b7280;">No services recorded yet</div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="background: #f5f3ff; padding: 15px; border-radius: 8px;">
+            <div style="font-weight: 600; margin-bottom: 10px;">👤 Top Customers</div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for customer in top_customers %}
+                <div style="padding: 8px 0; border-bottom: 1px solid #ede9fe;">
+                    <div style="font-weight: 500;">{{ customer.customer_name|default:"Anonymous" }}</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #6b7280;">
+                        <span>{{ customer.total_services }} services</span>
+                        <span style="font-weight: 600; color: #8b5cf6;">UGX {{ customer.total_spent|floatformat:0 }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="color: #6b7280;">No customers yet</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

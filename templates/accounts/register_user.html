@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Register New User{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <div class="card-title" style="text-align: center; font-size: 20px;">
+        <i class="fas fa-user-plus" style="color: #0891b2;"></i> Create New User
+    </div>
+    
+    <p style="color: #6b7280; text-align: center; font-size: 13px; margin-bottom: 20px;">
+        <i class="fas fa-lock" style="color: #f59e0b;"></i> 
+        Only Admin can create new users
+    </p>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Username *</label>
+            <input type="text" name="username" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" placeholder="Enter username" required>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Email</label>
+            <input type="email" name="email" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" placeholder="Enter email address">
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Password *</label>
+            <input type="password" name="password" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" placeholder="Enter password" required>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Confirm Password *</label>
+            <input type="password" name="confirm_password" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" placeholder="Confirm password" required>
+        </div>
+        
+        <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 10px;">User Permissions</label>
+            
+            <label style="display: block; margin-bottom: 8px; cursor: pointer;">
+                <input type="checkbox" name="is_staff"> 
+                <span>Staff Access</span>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-left: 22px;">
+                    Can access admin panel and manage content
+                </span>
+            </label>
+            
+            <label style="display: block; cursor: pointer;">
+                <input type="checkbox" name="is_superuser"> 
+                <span>Superuser (Admin)</span>
+                <span style="color: #6b7280; font-size: 12px; display: block; margin-left: 22px;">
+                    Full access to everything (Use carefully!)
+                </span>
+            </label>
+        </div>
+        
+        <button type="submit" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #0891b2, #0e7490); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer;">
+            <i class="fas fa-user-plus"></i> Create User
+        </button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+        <a href="{% url 'dashboard' %}" style="color: #0891b2; text-decoration: none; font-size: 14px;">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- List existing users -->
+<div class="card" style="max-width: 500px; margin: 20px auto 0;">
+    <div class="card-title" style="font-size: 16px;">
+        <i class="fas fa-users"></i> Existing Users
+    </div>
+    <div style="max-height: 200px; overflow-y: auto;">
+        {% for user in users %}
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6;">
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <span style="color: #6b7280; font-size: 12px; display: block;">{{ user.email }}</span>
+                </div>
+                <div>
+                    {% if user.is_superuser %}
+                        <span style="background: #0891b2; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Admin</span>
+                    {% elif user.is_staff %}
+                        <span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Staff</span>
+                    {% else %}
+                        <span style="background: #6b7280; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">User</span>
+                    {% endif %}
+                    {% if user.is_active %}
+                        <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Active</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p style="color: #6b7280; text-align: center; padding: 20px 0;">
+                <i class="fas fa-inbox"></i> No users yet
+            </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

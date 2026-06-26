@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Daily Report - {{ date|date:"Y-m-d" }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        <i class="fas fa-calendar-day"></i> Daily Report
+        <span style="font-size: 14px; font-weight: normal; color: #6b7280;">{{ date|date:"l, F j, Y" }}</span>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div style="background: #ecfdf5; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981;">
+            <div style="font-size: 12px; color: #6b7280;">Total Sales</div>
+            <div style="font-size: 20px; font-weight: 700; color: #065f46;">UGX {{ total_sales|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ sales_count }} transactions</div>
+        </div>
+        <div style="background: #fef2f2; padding: 15px; border-radius: 8px; border-left: 4px solid #ef4444;">
+            <div style="font-size: 12px; color: #6b7280;">Total Expenses</div>
+            <div style="font-size: 20px; font-weight: 700; color: #991b1b;">UGX {{ total_expenses|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ expense_count }} expenses</div>
+        </div>
+        <div style="background: #f5f3ff; padding: 15px; border-radius: 8px; border-left: 4px solid #8b5cf6;">
+            <div style="font-size: 12px; color: #6b7280;">Services Revenue</div>
+            <div style="font-size: 20px; font-weight: 700; color: #5b21b6;">UGX {{ total_services|floatformat:0 }}</div>
+            <div style="font-size: 12px; color: #6b7280;">{{ service_count }} services</div>
+        </div>
+        <div style="background: #fef3c7; padding: 15px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+            <div style="font-size: 12px; color: #6b7280;">Net Profit</div>
+            <div style="font-size: 20px; font-weight: 700; color: #92400e;">UGX {{ profit|floatformat:0 }}</div>
+        </div>
+    </div>
+    
+    <div style="background: #eff6ff; padding: 15px; border-radius: 8px;">
+        <div style="font-size: 12px; color: #6b7280;">🏆 Top Selling Product Today</div>
+        {% if top_product %}
+            <div style="font-size: 18px; font-weight: 600; color: #1e40af;">
+                {{ top_product.product__name }}
+                <span style="font-size: 14px; font-weight: normal; color: #6b7280;">
+                    ({{ top_product.total_sold }} units)
+                </span>
+            </div>
+        {% else %}
+            <div style="color: #6b7280;">No sales recorded today</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

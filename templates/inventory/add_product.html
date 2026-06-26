@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Product - Blessed Hands{% endblock %}
+
+{% block page_title %}Add New Product{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-title">
+        <i class="fas fa-plus-circle"></i> Product Details
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Product Name *</label>
+            <input type="text" name="name" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; font-weight: 600; margin-bottom: 5px;">Category *</label>
+            <select name="category" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+                <option value="">-- Select Category --</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            {% if not categories %}
+            <p style="color: #f59e0b; font-size: 12px; margin-top: 5px;">
+                <i class="fas fa-exclamation-triangle"></i> No categories available. 
+                <a href="{% url 'categories' %}" style="color: #0891b2;">Create a category first</a>
+            </p>
+            {% endif %}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Buying Price (UGX) *</label>
+                <input type="number" name="buying_price" step="0.01" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Selling Price (UGX) *</label>
+                <input type="number" name="selling_price" step="0.01" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Quantity *</label>
+                <input type="number" name="quantity" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;" required>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 5px;">Minimum Stock Alert</label>
+                <input type="number" name="min_stock" value="5" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+                <span style="font-size: 11px; color: #6b7280;">Alert when stock falls below this number</span>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button type="submit" style="background: #10b981; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-size: 16px;">
+                <i class="fas fa-save"></i> Save Product
+            </button>
+            <a href="{% url 'products' %}" style="background: #6b7280; color: white; text-decoration: none; padding: 12px 30px; border-radius: 6px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
