@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Sum, Count
 from datetime import datetime, timedelta
 from sales.models import Sale
@@ -8,6 +8,7 @@ from services.models import Service
 from inventory.models import Product
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def daily_report(request):
     today = datetime.now().date()
     
@@ -48,6 +49,7 @@ def daily_report(request):
     return render(request, 'reports/daily_report.html', context)
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def monthly_report(request):
     today = datetime.now()
     month = today.month
@@ -102,6 +104,7 @@ def monthly_report(request):
     return render(request, 'reports/monthly_report.html', context)
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def product_performance(request):
     # Top selling products
     top_products = Sale.objects.values('product__name', 'product__category__name').annotate(
@@ -126,6 +129,7 @@ def product_performance(request):
     return render(request, 'reports/product_performance.html', context)
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def service_performance(request):
     # Service revenue by type
     service_revenue = Service.objects.values('service_type').annotate(

@@ -21,7 +21,7 @@
     <!-- Add Category Form -->
     {% if user.is_superuser %}
     <div id="addCategoryForm" style="display: none; background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <form method="post" action="{% url 'add_category' %}">
+        <form method="post" action="{% url 'add_category' %}" novalidate>
             {% csrf_token %}
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
                 <div>

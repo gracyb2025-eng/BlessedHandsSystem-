@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Q, Sum
 from django.utils import timezone
 from datetime import datetime, timedelta
@@ -92,6 +92,7 @@ def sale_detail(request, sale_id):
     return render(request, 'sales/sale_detail.html', {'sale': sale})
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def delete_sale(request, sale_id):
     sale = get_object_or_404(Sale, id=sale_id)
     

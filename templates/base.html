@@ -248,14 +248,16 @@
         </div>
         
         <div class="sidebar-menu">
+            {% if user.is_superuser %}
             <a href="{% url 'dashboard' %}" class="menu-item {% if request.path == '/dashboard/' %}active{% endif %}">
-                <i class="fas fa-home"></i><span>Dashboard</span>
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
             </a>
+            {% endif %}
             
             <div class="menu-section">
                 <div class="menu-section-title">SALES</div>
                 <a href="{% url 'record_sale' %}" class="menu-item {% if '/sales/record' in request.path %}active{% endif %}">
-                    <i class="fas fa-shopping-cart"></i><span>Record Sale</span>
+                    <i class="fas fa-cart-plus"></i><span>Record Sale</span>
                 </a>
                 <a href="{% url 'sales_history' %}" class="menu-item {% if '/sales/history' in request.path %}active{% endif %}">
                     <i class="fas fa-history"></i><span>Sales History</span>
@@ -267,14 +269,17 @@
                 <a href="{% url 'products' %}" class="menu-item {% if '/products' in request.path %}active{% endif %}">
                     <i class="fas fa-boxes"></i><span>View Products</span>
                 </a>
+                {% if user.is_superuser %}
                 <a href="{% url 'add_product' %}" class="menu-item {% if '/products/add' in request.path %}active{% endif %}">
                     <i class="fas fa-plus-circle"></i><span>Add Product</span>
                 </a>
                 <a href="{% url 'categories' %}" class="menu-item {% if '/categories' in request.path %}active{% endif %}">
                     <i class="fas fa-tags"></i><span>Categories</span>
                 </a>
+                {% endif %}
             </div>
             
+            {% if user.is_superuser %}
             <div class="menu-section">
                 <div class="menu-section-title">EXPENSES</div>
                 <a href="{% url 'add_expense' %}" class="menu-item {% if '/expenses/add' in request.path %}active{% endif %}">
@@ -291,8 +296,7 @@
                     <i class="fas fa-print"></i><span>Record Service</span>
                 </a>
                 <a href="{% url 'view_services' %}" class="menu-item {% if '/services/view' in request.path %}active{% endif %}">
-                    <i class="fas fa-file-alt"></i><span>View Services</
-span>
+                    <i class="fas fa-file-alt"></i><span>View Services</span>
                 </a>
             </div>
             
@@ -302,7 +306,7 @@ span>
                     <i class="fas fa-calendar-day"></i><span>Daily Report</span>
                 </a>
                 <a href="{% url 'monthly_report' %}" class="menu-item {% if '/reports/monthly' in request.path %}active{% endif %}">
-                    <i class="fas fa-calendar-month"></i><span>Monthly Report</span>
+                    <i class="fas fa-calendar-alt"></i><span>Monthly Report</span>
                 </a>
                 <a href="{% url 'product_performance' %}" class="menu-item {% if '/reports/products' in request.path %}active{% endif %}">
                     <i class="fas fa-chart-simple"></i><span>Product Performance</span>
@@ -312,7 +316,6 @@ span>
                 </a>
             </div>
             
-            {% if user.is_superuser %}
             <div class="menu-section">
                 <div class="menu-section-title">ADMIN</div>
                 <a href="{% url 'register_user' %}" class="menu-item {% if '/register-user' in request.path %}active{% endif %}">

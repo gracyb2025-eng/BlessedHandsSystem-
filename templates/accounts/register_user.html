@@ -22,7 +22,7 @@
         {% endfor %}
     {% endif %}
     
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
         
         <div style="margin-bottom: 15px;">
@@ -46,21 +46,21 @@
         </div>
         
         <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px;">
-            <label style="display: block; font-weight: 600; margin-bottom: 10px;">User Permissions</label>
+            <label style="display: block; font-weight: 600; margin-bottom: 10px;">User Role *</label>
             
-            <label style="display: block; margin-bottom: 8px; cursor: pointer;">
-                <input type="checkbox" name="is_staff"> 
-                <span>Staff Access</span>
+            <label style="display: block; margin-bottom: 10px; cursor: pointer;">
+                <input type="radio" name="role" value="attendant" checked>
+                <span>Sales Attendant</span>
                 <span style="color: #6b7280; font-size: 12px; display: block; margin-left: 22px;">
-                    Can access admin panel and manage content
+                    Can only record sales, view sales history, and check stock. No access to expenses, services, reports, or inventory editing.
                 </span>
             </label>
             
             <label style="display: block; cursor: pointer;">
-                <input type="checkbox" name="is_superuser"> 
-                <span>Superuser (Admin)</span>
+                <input type="radio" name="role" value="admin">
+                <span>Admin (Owner)</span>
                 <span style="color: #6b7280; font-size: 12px; display: block; margin-left: 22px;">
-                    Full access to everything (Use carefully!)
+                    Full access to everything, including reports, expenses, and inventory management. Use carefully!
                 </span>
             </label>
         </div>
@@ -95,7 +95,7 @@
                     {% elif user.is_staff %}
                         <span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Staff</span>
                     {% else %}
-                        <span style="background: #6b7280; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">User</span>
+                        <span style="background: #6b7280; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Sales Attendant</span>
                     {% endif %}
                     {% if user.is_active %}
                         <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px;">Active</span>

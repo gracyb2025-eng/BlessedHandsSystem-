@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Sum, Q
 from datetime import datetime, timedelta
 from .models import Expense
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def add_expense(request):
     if request.method == 'POST':
         expense_type = request.POST.get('expense_type')
@@ -25,6 +26,7 @@ def add_expense(request):
     return render(request, 'expenses/add_expense.html')
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def view_expenses(request):
     # Get filter parameters
     expense_type = request.GET.get('type', '')
@@ -75,6 +77,7 @@ def view_expenses(request):
     })
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def delete_expense(request, expense_id):
     expense = get_object_or_404(Expense, id=expense_id)
     expense.delete()

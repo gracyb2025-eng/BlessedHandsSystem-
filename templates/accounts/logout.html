@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Out - Blessed Hands Bookshop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 50%, #1e3a5f 100%);
+            padding: 20px;
+        }
+
+        .logout-container { width: 100%; max-width: 400px; }
+
+        .logout-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .logout-card .icon { font-size: 50px; color: #0891b2; margin-bottom: 15px; }
+        .logout-card h1 { font-size: 22px; color: #1f2937; font-weight: 700; margin-bottom: 8px; }
+        .logout-card p { color: #6b7280; font-size: 14px; margin-bottom: 25px; }
+
+        .btn-row { display: flex; gap: 10px; }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-confirm:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-confirm:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .btn-cancel {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-cancel:hover { background: #e5e7eb; }
+
+        .btn i { margin-right: 6px; }
+
+        .done-icon { font-size: 50px; color: #10b981; margin-bottom: 15px; }
+
+        .spin { animation: spin 0.8s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <div class="logout-card" id="root" data-csrf="{{ csrf_token }}"></div>
+    </div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+
+    <script type="text/babel">
+        {% verbatim %}
+        const { useState } = React;
+        const csrfToken = document.getElementById('root').dataset.csrf;
+
+        function LogoutConfirm() {
+            const [loading, setLoading] = useState(false);
+            const [done, setDone] = useState(false);
+
+            const handleConfirm = async () => {
+                setLoading(true);
+                try {
+                    const res = await fetch('/logout/', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': csrfToken,
+                        },
+                    });
+                    const data = await res.json();
+                    setDone(true);
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/login/';
+                    }, 900);
+                } catch (err) {
+                    setLoading(false);
+                }
+            };
+
+            if (done) {
+                return (
+                    <div>
+                        <div className="done-icon"><i className="fas fa-check-circle"></i></div>
+                        <h1>Logged out</h1>
+                        <p>Redirecting you to the login page...</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    <div className="icon"><i className="fas fa-right-from-bracket"></i></div>
+                    <h1>Log out of Blessed Hands?</h1>
+                    <p>You'll need to log back in to access the dashboard.</p>
+
+                    <div className="btn-row">
+                        <button className="btn btn-cancel" onClick={() => window.history.back()}>
+                            <i className="fas fa-arrow-left"></i> Cancel
+                        </button>
+                        <button className="btn btn-confirm" onClick={handleConfirm} disabled={loading}>
+                            {loading ? (
+                                <><i className="fas fa-circle-notch spin"></i> Logging out...</>
+                            ) : (
+                                <><i className="fas fa-sign-out-alt"></i> Log Out</>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<LogoutConfirm />);
+        {% endverbatim %}
+    </script>
+</body>
+</html>

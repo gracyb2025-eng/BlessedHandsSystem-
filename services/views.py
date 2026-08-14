@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Sum, Q
 from datetime import datetime
 from .models import Service
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def record_service(request):
     if request.method == 'POST':
         service_type = request.POST.get('service_type')
@@ -31,6 +32,7 @@ def record_service(request):
     return render(request, 'services/record_service.html')
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def view_services(request):
     service_type = request.GET.get('type', '')
     date_from = request.GET.get('date_from', '')
@@ -76,6 +78,7 @@ def view_services(request):
     })
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def delete_service(request, service_id):
     service = get_object_or_404(Service, id=service_id)
     service.delete()

@@ -72,6 +72,7 @@ def products_view(request):
     })
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def add_product(request):
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -107,6 +108,7 @@ def add_product(request):
     return render(request, 'inventory/add_product.html', {'categories': categories})
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def edit_product(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     
@@ -129,6 +131,7 @@ def edit_product(request, product_id):
     })
 
 @login_required
+@user_passes_test(lambda u: u.is_superuser)
 def delete_product(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     product_name = product.name
